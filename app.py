@@ -147,8 +147,8 @@ def add_sale():
             db.execute("INSERT INTO sales(sale_date,product_id,quantity,unit_price_cents) VALUES(?,?,?,?)",
                        (sale_date, pid, qty, price))
         flash("Продажа добавлена.", "success")
-    except (ValueError, TypeError):
-        flash("Проверьте дату, товар, количество и цену. " + (str(locals().get("e", ""))), "error")
+    except (ValueError, TypeError) as e:
+        flash("Проверьте дату, товар, количество и цену. " + (str(e)), "error")
     except sqlite3.Error:
         flash("Не удалось сохранить продажу.", "error")
     return redirect(url_for("index"))
@@ -192,7 +192,7 @@ def import_csv():
                 except Exception as exc:
                     errors.append(f"Строка {line}: {exc}")
         flash(f"Импортировано строк: {added}.", "success")
-        if errors: flash("Ошибки: " + " | ".join(errors[:12]), "error")
+        if errors: flash("Ошибки: " + " | ".join(errors), "error")
     except UnicodeDecodeError:
         flash("Файл должен быть в кодировке UTF-8.", "error")
     return redirect(url_for("index"))
