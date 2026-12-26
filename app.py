@@ -110,7 +110,10 @@ def index():
     results, total, summary = get_analysis(start, end, a, b)
     with connect() as db:
         products = db.execute("SELECT id, sku, name FROM products ORDER BY sku").fetchall()
-        sales_count = db.execute("SELECT COUNT(*) FROM sales").fetchone()[0]
+        sales_count = db.execute(
+            "SELECT COUNT(*) FROM sales WHERE (? = '' OR sale_date >= ?) AND (? = '' OR sale_date <= ?)",
+            (start, start, end, end)
+        ).fetchone()[0]
     return render_template("index.html", results=results, total=money(total), total_raw=total,
         summary=summary, products=products, start=start, end=end, a=str(a), b=str(b),
         sales_count=sales_count, chart_max=max([r["cum_value"] for r in results], default=100))
